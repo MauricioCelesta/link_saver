@@ -11,8 +11,7 @@ APP_VERSION = "1.0.0"
 
 # --- Direcciones editables ---------------------------------------------------
 CONTACT_URL = "https://mauriciocelesta.com/contacto"
-# TEMPORAL: reemplazar por la dirección real del repositorio de GitHub.
-GITHUB_REPO_URL = "https://github.com/USUARIO/link-saver"
+GITHUB_REPO_URL = "https://github.com/MauricioCelesta/link_saver"
 # Página de issues, derivada de la dirección del repositorio.
 ISSUES_URL = GITHUB_REPO_URL.rstrip("/") + "/issues"
 
