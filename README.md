@@ -130,6 +130,19 @@ The contact address and the GitHub repository address live in one place, `config
 | `config.py` | Paths, URLs, language settings |
 | `tests/test_core.py` | Tests that run without a window |
 
+## Building the executable and installer
+
+For end users who do not have Python:
+
+```powershell
+.\venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\build.ps1
+```
+
+This creates `dist\LinkSaver\LinkSaver.exe`, a self-contained folder. To make a setup wizard, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and compile `installer.iss`; the result is `installer_output\LinkSaver-Setup-<version>.exe`.
+
+The installed app stores its database and settings in `%APPDATA%\Link Saver`, because the install folder may not be writable. To run it as a portable app, create an empty `portable.txt` next to `LinkSaver.exe`; the data is then kept in the program folder.
+
 ## Running the tests
 
 ```powershell

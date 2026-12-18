@@ -16,6 +16,20 @@ def _message(parent, text, title, style=wx.OK | wx.ICON_INFORMATION):
         dlg.Destroy()
 
 
+class FocusableTextCtrl(wx.TextCtrl):
+    """Campo de texto que recibe el foco con Tab incluso siendo de solo lectura.
+
+    En Windows, wx excluye del recorrido con Tab los campos de una línea que son
+    de solo lectura; sin esto, Tab saltaría Nombre y Enlace en la vista.
+    """
+
+    def AcceptsFocus(self):
+        return self.IsShown() and self.IsEnabled()
+
+    def AcceptsFocusFromKeyboard(self):
+        return self.AcceptsFocus()
+
+
 class LinkDialog(wx.Dialog):
     """Ventana para crear ("new"), editar ("edit") o ver ("view") un enlace."""
 
@@ -37,7 +51,7 @@ class LinkDialog(wx.Dialog):
 
         def add_field(label, value, extra_style=0, height=-1, grow=0):
             lbl = wx.StaticText(self, label=label)
-            ctrl = wx.TextCtrl(self, value=value, style=ro | extra_style, size=(420, height))
+            ctrl = FocusableTextCtrl(self, value=value, style=ro | extra_style, size=(420, height))
             sizer.Add(lbl, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
             sizer.Add(ctrl, grow, wx.ALL | wx.EXPAND, 10)
             return ctrl
@@ -133,7 +147,9 @@ class MainFrame(wx.Frame):
         sizer.Add(self.new_btn, 0, wx.ALL, 10)
         panel.SetSizer(sizer)
 
-        self.listbox.Bind(wx.EVT_KEY_DOWN, self.on_list_key)
+        # EVT_CHAR_HOOK en el marco (no EVT_KEY_DOWN en la lista): Windows trata
+        # Enter como tecla de navegación de diálogo y nunca la entrega a la lista.
+        self.Bind(wx.EVT_CHAR_HOOK, self.on_char_hook)
         self.new_btn.Bind(wx.EVT_BUTTON, lambda e: self.new_link())
 
         self.build_menu()
@@ -203,9 +219,12 @@ class MainFrame(wx.Frame):
     def focus_list(self):
         self.listbox.SetFocus()
 
-    def on_list_key(self, event):
+    def on_char_hook(self, event):
         key = event.GetKeyCode()
-        if event.HasAnyModifiers():
+        if wx.Window.FindFocus() is not self.listbox:
+            # Fuera de la lista (p. ej. el botón Nuevo enlace) las teclas actúan normal.
+            event.Skip()
+        elif event.HasAnyModifiers():
             event.Skip()
         elif key in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
             self.view_selected()

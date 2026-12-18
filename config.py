@@ -16,13 +16,25 @@ GITHUB_REPO_URL = "https://github.com/MauricioCelesta/link_saver"
 ISSUES_URL = GITHUB_REPO_URL.rstrip("/") + "/issues"
 
 # --- Archivos, junto al programa --------------------------------------------
-if getattr(sys, "frozen", False):
+FROZEN = getattr(sys, "frozen", False)  # True dentro del .exe generado
+if FROZEN:
     BASE_DIR = os.path.dirname(sys.executable)
 else:
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-DB_PATH = os.path.join(BASE_DIR, "link_saver.db")
-SETTINGS_PATH = os.path.join(BASE_DIR, "settings.json")
+# Carpeta de datos (base de datos y ajustes):
+# - Desde el código fuente: junto al programa.
+# - Desde el .exe instalado: carpeta del usuario, porque Archivos de programa
+#   no permite escribir. Si hay un archivo "portable.txt" junto al .exe, se
+#   usa la carpeta del programa (versión portátil).
+if FROZEN and not os.path.exists(os.path.join(BASE_DIR, "portable.txt")):
+    DATA_DIR = os.path.join(os.environ.get("APPDATA") or BASE_DIR, "Link Saver")
+    os.makedirs(DATA_DIR, exist_ok=True)
+else:
+    DATA_DIR = BASE_DIR
+
+DB_PATH = os.path.join(DATA_DIR, "link_saver.db")
+SETTINGS_PATH = os.path.join(DATA_DIR, "settings.json")
 
 # --- Idiomas -----------------------------------------------------------------
 SUPPORTED_LANGUAGES = ("es", "en")
